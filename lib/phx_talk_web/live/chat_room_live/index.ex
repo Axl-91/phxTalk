@@ -24,6 +24,7 @@ defmodule PhxTalkWeb.ChatRoomLive.Index do
       |> assign(:active_chat_room, active_chat_room)
       |> assign(:chat_rooms, ChatRooms.list_chat_rooms())
       |> assign(:messages_shown, Enum.count(chat_messages))
+      |> assign(:active_tab, "public")
       |> stream(:chat_messages, chat_messages)
 
     {:ok, socket}
@@ -32,6 +33,11 @@ defmodule PhxTalkWeb.ChatRoomLive.Index do
   @impl true
   def handle_params(params, _url, socket) do
     {:noreply, apply_action(socket, socket.assigns.live_action, params)}
+  end
+
+  @impl true
+  def handle_event("switch_tab", %{"tab" => tab}, socket) do
+    {:noreply, assign(socket, :active_tab, tab)}
   end
 
   @impl true

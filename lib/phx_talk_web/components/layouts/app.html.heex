@@ -1,60 +1,51 @@
-<header class="px-4 sm:px-6 lg:px-8">
-  <div class="flex items-center justify-between border-b border-zinc-300 py-3 text-sm">
-    <div class="flex items-center gap-4">
-      <a href="/">
-        <img src={~p"/images/logo.svg"} width="50" />
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/80 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3">
+      <a href="/" class="flex items-center gap-3">
+        <img src={~p"/images/logo.svg"} width="40" height="40" alt="PhxTalk logo" />
+        <div class="leading-tight">
+          <p class="text-sm font-bold tracking-tight text-slate-900">PhxTalk</p>
+          <p class="text-xs text-slate-500">Real-time chat</p>
+        </div>
       </a>
-      <p class="bg-brand/5 text-brand rounded-full px-2 font-bold leading-6">
-        v{Application.spec(:phoenix, :vsn)}
-      </p>
     </div>
-    <div class="flex items-center gap-4 font-semibold leading-6 text-brand">
-      <ul class="relative z-10 flex items-center gap-4 px-4 sm:px-6 lg:px-8 justify-end">
-        <%= if @current_user do %>
-          <li class="text-[0.8125rem] leading-6">
-            {@current_user.email}
-          </li>
-          <li>
-            <.link
-              href={~p"/users/settings"}
-              class="text-[0.8125rem] leading-6 font-semibold hover:text-zinc-700"
-            >
-              Settings
-            </.link>
-          </li>
-          <li>
-            <.link
-              href={~p"/users/log_out"}
-              method="delete"
-              class="text-[0.8125rem] leading-6 font-semibold hover:text-zinc-700"
-            >
-              Log out
-            </.link>
-          </li>
-        <% else %>
-          <li>
-            <.link
-              href={~p"/users/register"}
-              class="text-[0.8125rem] leading-6 font-semibold hover:text-zinc-700"
-            >
-              Register
-            </.link>
-          </li>
-          <li>
-            <.link
-              href={~p"/users/log_in"}
-              class="text-[0.8125rem] leading-6 font-semibold hover:text-zinc-700"
-            >
-              Log in
-            </.link>
-          </li>
-        <% end %>
-      </ul>
-    </div>
+    <nav class="flex items-center gap-2 text-sm font-medium text-slate-600 sm:gap-4">
+      <%= if @current_user do %>
+        <span class="hidden max-w-[220px] truncate rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 md:inline">
+          {@current_user.email}
+        </span>
+        <.link
+          href={~p"/users/settings"}
+          class="rounded-lg px-3 py-2 transition hover:bg-slate-100 hover:text-slate-900"
+        >
+          Settings
+        </.link>
+        <.link
+          href={~p"/users/log_out"}
+          method="delete"
+          class="rounded-lg px-3 py-2 text-rose-600 transition hover:bg-rose-50 hover:text-rose-700"
+        >
+          Log out
+        </.link>
+      <% else %>
+        <.link
+          href={~p"/users/register"}
+          class="rounded-lg px-3 py-2 transition hover:bg-slate-100 hover:text-slate-900"
+        >
+          Register
+        </.link>
+        <.link
+          href={~p"/users/log_in"}
+          class="rounded-lg bg-indigo-600 px-3 py-2 text-white shadow-sm transition hover:bg-indigo-500"
+        >
+          Log in
+        </.link>
+      <% end %>
+    </nav>
   </div>
 </header>
 
-<main class="px-4 sm:px-6 lg:px-8">
+<main class="px-0 sm:px-2 lg:px-4">
   <.flash_group flash={@flash} />
   {@inner_content}
 </main>

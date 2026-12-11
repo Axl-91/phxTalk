@@ -14,13 +14,22 @@ defmodule PhxTalkWeb.ChatMessageLive.FormComponent do
           type="text"
           value=""
           disabled={!assigns.active_chat_room}
-          placeholder="Write a message..."
+          placeholder={
+            if @active_chat_room,
+              do: "Write a message...",
+              else: "Select a room to start writing..."
+          }
           phx-change="validate"
           phx-hook="updateText"
+          autocomplete="off"
         />
         <:actions>
-          <.button disabled={!assigns.active_chat_room} phx-disable-with="Saving...">
-            Send
+          <.button
+            disabled={!assigns.active_chat_room}
+            phx-disable-with="Sending..."
+            class="w-full sm:w-auto"
+          >
+            <.icon name="hero-paper-airplane" class="h-4 w-4" /> Send
           </.button>
         </:actions>
       </.chat_form>

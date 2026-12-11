@@ -34,39 +34,43 @@ Hooks.updateText = {
 
 Hooks.updateTable = {
   mounted() {
+    this.scrollToBottom();
+
     this.el.addEventListener('scroll', () => {
       const scrollTop = this.el.scrollTop;
       if (scrollTop === 0) {
         if (this.timeout) { clearTimeout(this.timeout) }
         this.timeout = setTimeout(() => {
           this.pushEvent('scroll_top', {})
-        }, 1000)
+        }, 700)
       }
     })
 
     this.handleEvent("scroll-down", () => {
-      this.el.scrollTop = this.el.scrollHeight;
+      this.scrollToBottom();
     })
+  },
+  scrollToBottom() {
+    requestAnimationFrame(() => {
+      this.el.scrollTop = this.el.scrollHeight;
+      requestAnimationFrame(() => {
+        this.el.scrollTop = this.el.scrollHeight;
+      });
+    });
   }
 };
 
 Hooks.FadeIn = {
   mounted() {
-    setTimeout(() => this.fadeInMessages(), 10);
+    this.revealNewMessages();
   },
   updated() {
-    const tableDiv = document.getElementById('table-div');
-    if (tableDiv) {
-      tableDiv.classList.remove('shadow-lg')
-      tableDiv.classList.add('opacity-0')
-    }
-    setTimeout(() => { this.fadeInMessages() }, 200);
+    this.revealNewMessages();
   },
-  fadeInMessages() {
-    document.getElementById('table-div').classList.add('shadow-lg')
-    document.getElementById('table-div').classList.remove('opacity-0')
-    this.el.querySelectorAll('tr').forEach((row) => {
-      row.classList.remove('opacity-0');
+  revealNewMessages() {
+    this.el.querySelectorAll('.message-row:not(.message-visible)').forEach((row, index) => {
+      row.style.animationDelay = `${Math.min(index * 20, 120)}ms`;
+      row.classList.add('message-visible');
     });
   }
 };

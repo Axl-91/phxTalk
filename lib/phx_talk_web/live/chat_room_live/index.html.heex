@@ -1,28 +1,31 @@
-<div class="flex flex-col mx-10 my-4 rounded-t-xl">
-  <PhxTalkWeb.ChatComponents.chat_header />
+<div class="mx-auto w-full max-w-7xl px-2 sm:px-4 lg:px-6 py-4 sm:py-6">
+  <div class="overflow-hidden rounded-2xl border border-slate-200/70 bg-white/80 shadow-xl shadow-slate-200/50 backdrop-blur">
+    <PhxTalkWeb.ChatComponents.chat_header current_user={@current_user} />
 
-  <div class="flex">
-    <PhxTalkWeb.ChatComponents.chat_rooms
-      chat_rooms={@chat_rooms}
+    <div class="flex h-[72vh] min-h-[520px] max-h-[820px] flex-row">
+      <PhxTalkWeb.ChatComponents.chat_rooms
+        chat_rooms={@chat_rooms}
+        current_user={@current_user}
+        active_chat_room={@active_chat_room}
+        active_tab={@active_tab}
+      />
+      <PhxTalkWeb.ChatComponents.chat_messages
+        streams={@streams}
+        active_chat_room={@active_chat_room}
+        current_user={@current_user}
+      />
+    </div>
+
+    <.live_component
+      module={PhxTalkWeb.ChatMessageLive.FormComponent}
+      id={:new}
+      title={@page_title}
+      action={@live_action}
       current_user={@current_user}
       active_chat_room={@active_chat_room}
-    />
-    <PhxTalkWeb.ChatComponents.chat_messages
-      streams={@streams}
-      active_chat_room={@active_chat_room}
-      current_user={@current_user}
+      patch={~p"/chat_room"}
     />
   </div>
-
-  <.live_component
-    module={PhxTalkWeb.ChatMessageLive.FormComponent}
-    id={:new}
-    title={@page_title}
-    action={@live_action}
-    current_user={@current_user}
-    active_chat_room={@active_chat_room}
-    patch={~p"/chat_room"}
-  />
 </div>
 
 <.modal
