@@ -35,3 +35,4 @@ phx_chat_room-*.tar
 npm-debug.log
 /assets/node_modules/
 
+.env
