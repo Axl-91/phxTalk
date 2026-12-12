@@ -233,11 +233,11 @@ defmodule PhxTalkWeb.CoreComponents do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
       <div class="border-t border-slate-200 bg-white/90 px-3 py-3 sm:px-4">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div class="min-w-0 flex-1">
             {render_slot(@inner_block, f)}
           </div>
-          <div :for={action <- @actions} class="flex flex-none items-center">
+          <div :for={action <- @actions} class="flex flex-none items-center sm:self-center">
             {render_slot(action, f)}
           </div>
         </div>
@@ -418,7 +418,7 @@ defmodule PhxTalkWeb.CoreComponents do
           "block w-full bg-white text-slate-900 placeholder:text-slate-400 sm:text-sm sm:leading-6",
           "transition focus:outline-none focus:ring-2 focus:ring-indigo-500/20",
           chatroom_input? &&
-            "rounded-xl border-slate-200 px-4 py-3 shadow-sm focus:border-indigo-400",
+            "rounded-xl border-slate-200 px-4 py-2.5 shadow-sm focus:border-indigo-400",
           !chatroom_input? &&
             "mt-2 rounded-xl border-slate-300 px-3 py-2.5 shadow-sm focus:border-indigo-400",
           @errors == [] && "border-slate-300",
