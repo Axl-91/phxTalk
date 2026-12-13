@@ -210,10 +210,15 @@ defmodule PhxTalkWeb.ChatComponents do
         <%= if @active_chat_room do %>
           <div class="flex items-center gap-3">
             <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
-              <.icon name={if(@active_chat_room.private, do: "hero-lock-closed", else: "hero-hashtag")} class="h-5 w-5" />
+              <.icon
+                name={if(@active_chat_room.private, do: "hero-lock-closed", else: "hero-hashtag")}
+                class="h-5 w-5"
+              />
             </div>
             <div class="min-w-0">
-              <h2 class="truncate text-base font-semibold text-slate-900">{@active_chat_room.name}</h2>
+              <h2 class="truncate text-base font-semibold text-slate-900">
+                {@active_chat_room.name}
+              </h2>
               <p class="truncate text-sm text-slate-500">
                 {if(@active_chat_room.description && @active_chat_room.description != "",
                   do: @active_chat_room.description,
@@ -271,7 +276,11 @@ defmodule PhxTalkWeb.ChatComponents do
                         {get_time_chat(chat_message)}
                       </span>
                     </div>
-                    <p class={["mt-3 break-words text-[13px] sm:text-sm", mine? && "text-white", !mine? && "text-slate-700"]}>
+                    <p class={[
+                      "mt-3 break-words text-[13px] sm:text-sm",
+                      mine? && "text-white",
+                      !mine? && "text-slate-700"
+                    ]}>
                       {chat_message.message}
                     </p>
                   </div>

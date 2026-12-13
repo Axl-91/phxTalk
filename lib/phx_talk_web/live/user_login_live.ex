@@ -15,7 +15,10 @@ defmodule PhxTalkWeb.UserLoginLive do
           </p>
           <p class="mt-2 text-sm text-slate-500">
             Don't have an account?
-            <.link navigate={~p"/users/register"} class="font-semibold text-indigo-600 hover:text-indigo-500 hover:underline">
+            <.link
+              navigate={~p"/users/register"}
+              class="font-semibold text-indigo-600 hover:text-indigo-500 hover:underline"
+            >
               Sign up
             </.link>
           </p>
@@ -27,7 +30,10 @@ defmodule PhxTalkWeb.UserLoginLive do
 
           <:actions>
             <.input field={@form[:remember_me]} type="checkbox" label="Keep me logged in" />
-            <.link href={~p"/users/reset_password"} class="text-sm font-semibold text-indigo-600 hover:text-indigo-500">
+            <.link
+              href={~p"/users/reset_password"}
+              class="text-sm font-semibold text-indigo-600 hover:text-indigo-500"
+            >
               Forgot your password?
             </.link>
           </:actions>
