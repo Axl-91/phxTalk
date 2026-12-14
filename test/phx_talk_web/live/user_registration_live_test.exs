@@ -41,7 +41,8 @@ defmodule PhxTalkWeb.UserRegistrationLiveTest do
       {:ok, lv, _html} = live(conn, ~p"/users/register")
 
       email = unique_user_email()
-      form = form(lv, "#registration_form", user: valid_user_attributes(email: email))
+      nickname = unique_user_nickname()
+      form = form(lv, "#registration_form", user: valid_user_attributes(email: email, nickname: nickname))
       render_submit(form)
       conn = follow_trigger_action(form, conn)
 
@@ -50,7 +51,7 @@ defmodule PhxTalkWeb.UserRegistrationLiveTest do
       # Now do a logged in request and assert on the menu
       conn = get(conn, "/chat_room")
       response = html_response(conn, 200)
-      assert response =~ email
+      assert response =~ nickname
       assert response =~ "Settings"
       assert response =~ "Log out"
     end
@@ -63,7 +64,26 @@ defmodule PhxTalkWeb.UserRegistrationLiveTest do
       result =
         lv
         |> form("#registration_form",
-          user: %{"email" => user.email, "password" => "valid_password"}
+          user: %{"email" => user.email, "nickname" => unique_user_nickname(), "password" => "valid_password"}
+        )
+        |> render_submit()
+
+      assert result =~ "has already been taken"
+    end
+
+    test "renders errors for duplicated nickname", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/register")
+
+      user = user_fixture()
+
+      result =
+        lv
+        |> form("#registration_form",
+          user: %{
+            "email" => unique_user_email(),
+            "nickname" => user.nickname,
+            "password" => valid_user_password()
+          }
         )
         |> render_submit()
 

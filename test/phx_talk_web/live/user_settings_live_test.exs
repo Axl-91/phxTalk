@@ -158,6 +158,58 @@ defmodule PhxTalkWeb.UserSettingsLiveTest do
     end
   end
 
+  describe "update nickname form" do
+    setup %{conn: conn} do
+      user = user_fixture()
+      %{conn: log_in_user(conn, user), user: user}
+    end
+
+    test "updates the user nickname", %{conn: conn, user: user} do
+      new_nickname = unique_user_nickname()
+
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      result =
+        lv
+        |> form("#nickname_form", %{
+          "user" => %{"nickname" => new_nickname}
+        })
+        |> render_submit()
+
+      assert result =~ "Nickname updated successfully."
+      assert Accounts.get_user!(user.id).nickname == new_nickname
+    end
+
+    test "renders errors with invalid data (phx-change)", %{conn: conn} do
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      result =
+        lv
+        |> element("#nickname_form")
+        |> render_change(%{
+          "action" => "update_nickname",
+          "user" => %{"nickname" => "bad nick!"}
+        })
+
+      assert result =~ "Save Nickname"
+      assert result =~ "only letters, numbers, and underscores are allowed"
+    end
+
+    test "renders errors with invalid data (phx-submit)", %{conn: conn, user: user} do
+      {:ok, lv, _html} = live(conn, ~p"/users/settings")
+
+      result =
+        lv
+        |> form("#nickname_form", %{
+          "user" => %{"nickname" => user.nickname}
+        })
+        |> render_submit()
+
+      assert result =~ "Save Nickname"
+      assert result =~ "did not change"
+    end
+  end
+
   describe "confirm email" do
     setup %{conn: conn} do
       user = user_fixture()

@@ -49,21 +49,24 @@ defmodule PhxTalk.AccountsTest do
   end
 
   describe "register_user/1" do
-    test "requires email and password to be set" do
+    test "requires email, password and nickname to be set" do
       {:error, changeset} = Accounts.register_user(%{})
 
       assert %{
                password: ["can't be blank"],
-               email: ["can't be blank"]
+               email: ["can't be blank"],
+               nickname: ["can't be blank"]
              } = errors_on(changeset)
     end
 
-    test "validates email and password when given" do
-      {:error, changeset} = Accounts.register_user(%{email: "not valid", password: "Not valid"})
+    test "validates email, password and nickname when given" do
+      {:error, changeset} =
+        Accounts.register_user(%{email: "not valid", password: "Not valid", nickname: "a"})
 
       assert %{
                email: ["must have the @ sign and no spaces"],
-               password: ["should be at least 12 character(s)"]
+               password: ["should be at least 12 character(s)"],
+               nickname: ["should be at least 2 character(s)"]
              } = errors_on(changeset)
     end
 
@@ -76,18 +79,38 @@ defmodule PhxTalk.AccountsTest do
 
     test "validates email uniqueness" do
       %{email: email} = user_fixture()
-      {:error, changeset} = Accounts.register_user(%{email: email})
+      {:error, changeset} = Accounts.register_user(valid_user_attributes(email: email))
       assert "has already been taken" in errors_on(changeset).email
 
       # Now try with the upper cased email too, to check that email case is ignored.
-      {:error, changeset} = Accounts.register_user(%{email: String.upcase(email)})
+      {:error, changeset} =
+        Accounts.register_user(valid_user_attributes(email: String.upcase(email)))
+
       assert "has already been taken" in errors_on(changeset).email
     end
 
-    test "registers users with a hashed password" do
+    test "validates nickname uniqueness" do
+      %{nickname: nickname} = user_fixture()
+
+      {:error, changeset} =
+        Accounts.register_user(valid_user_attributes(nickname: nickname))
+
+      assert "has already been taken" in errors_on(changeset).nickname
+    end
+
+    test "validates nickname format" do
+      {:error, changeset} =
+        Accounts.register_user(valid_user_attributes(nickname: "bad nick!"))
+
+      assert "only letters, numbers, and underscores are allowed" in errors_on(changeset).nickname
+    end
+
+    test "registers users with a hashed password and nickname" do
       email = unique_user_email()
-      {:ok, user} = Accounts.register_user(valid_user_attributes(email: email))
+      nickname = unique_user_nickname()
+      {:ok, user} = Accounts.register_user(valid_user_attributes(email: email, nickname: nickname))
       assert user.email == email
+      assert user.nickname == nickname
       assert is_binary(user.hashed_password)
       assert is_nil(user.confirmed_at)
       assert is_nil(user.password)
@@ -97,21 +120,23 @@ defmodule PhxTalk.AccountsTest do
   describe "change_user_registration/2" do
     test "returns a changeset" do
       assert %Ecto.Changeset{} = changeset = Accounts.change_user_registration(%User{})
-      assert changeset.required == [:password, :email]
+      assert Enum.sort(changeset.required) == Enum.sort([:password, :email, :nickname])
     end
 
     test "allows fields to be set" do
       email = unique_user_email()
       password = valid_user_password()
+      nickname = unique_user_nickname()
 
       changeset =
         Accounts.change_user_registration(
           %User{},
-          valid_user_attributes(email: email, password: password)
+          valid_user_attributes(email: email, password: password, nickname: nickname)
         )
 
       assert changeset.valid?
       assert get_change(changeset, :email) == email
+      assert get_change(changeset, :nickname) == nickname
       assert get_change(changeset, :password) == password
       assert is_nil(get_change(changeset, :hashed_password))
     end
@@ -497,6 +522,42 @@ defmodule PhxTalk.AccountsTest do
       _ = Accounts.generate_user_session_token(user)
       {:ok, _} = Accounts.reset_user_password(user, %{password: "New valid password"})
       refute Repo.get_by(UserToken, user_id: user.id)
+    end
+  end
+
+  describe "change_user_nickname/2" do
+    test "returns a user changeset" do
+      assert %Ecto.Changeset{} = changeset = Accounts.change_user_nickname(%User{})
+      assert changeset.required == [:nickname]
+    end
+  end
+
+  describe "update_user_nickname/2" do
+    setup do
+      %{user: user_fixture()}
+    end
+
+    test "updates the nickname", %{user: user} do
+      new_nickname = unique_user_nickname()
+      assert {:ok, updated_user} = Accounts.update_user_nickname(user, %{nickname: new_nickname})
+      assert updated_user.nickname == new_nickname
+      assert Accounts.get_user!(user.id).nickname == new_nickname
+    end
+
+    test "validates nickname uniqueness", %{user: user} do
+      %{nickname: nickname} = user_fixture()
+      assert {:error, changeset} = Accounts.update_user_nickname(user, %{nickname: nickname})
+      assert "has already been taken" in errors_on(changeset).nickname
+    end
+
+    test "validates nickname format", %{user: user} do
+      assert {:error, changeset} = Accounts.update_user_nickname(user, %{nickname: "bad nick!"})
+      assert "only letters, numbers, and underscores are allowed" in errors_on(changeset).nickname
+    end
+
+    test "requires nickname to change", %{user: user} do
+      assert {:error, changeset} = Accounts.update_user_nickname(user, %{nickname: user.nickname})
+      assert "did not change" in errors_on(changeset).nickname
     end
   end
 
