@@ -7,6 +7,7 @@ defmodule PhxTalk.Accounts.User do
 
   schema "users" do
     field :email, :string
+    field :nickname, :string
     field :password, :string, virtual: true, redact: true
     field :hashed_password, :string, redact: true
     field :current_password, :string, virtual: true, redact: true
@@ -43,8 +44,9 @@ defmodule PhxTalk.Accounts.User do
   """
   def registration_changeset(user, attrs, opts \\ []) do
     user
-    |> cast(attrs, [:email, :password])
+    |> cast(attrs, [:email, :password, :nickname])
     |> validate_email(opts)
+    |> validate_nickname(opts)
     |> validate_password(opts)
   end
 
@@ -54,6 +56,26 @@ defmodule PhxTalk.Accounts.User do
     |> validate_format(:email, ~r/^[^\s]+@[^\s]+$/, message: "must have the @ sign and no spaces")
     |> validate_length(:email, max: 160)
     |> maybe_validate_unique_email(opts)
+  end
+
+  defp validate_nickname(changeset, opts) do
+    changeset
+    |> validate_required([:nickname])
+    |> validate_length(:nickname, min: 2, max: 30)
+    |> validate_format(:nickname, ~r/^[a-zA-Z0-9_]+$/,
+      message: "only letters, numbers, and underscores are allowed"
+    )
+    |> maybe_validate_unique_nickname(opts)
+  end
+
+  defp maybe_validate_unique_nickname(changeset, opts) do
+    if Keyword.get(opts, :validate_nickname, true) do
+      changeset
+      |> unsafe_validate_unique(:nickname, PhxTalk.Repo)
+      |> unique_constraint(:nickname)
+    else
+      changeset
+    end
   end
 
   defp validate_password(changeset, opts) do
@@ -106,6 +128,19 @@ defmodule PhxTalk.Accounts.User do
     |> case do
       %{changes: %{email: _}} = changeset -> changeset
       %{} = changeset -> add_error(changeset, :email, "did not change")
+    end
+  end
+
+  @doc """
+  A user changeset for changing the nickname.
+  """
+  def nickname_changeset(user, attrs, opts \\ []) do
+    user
+    |> cast(attrs, [:nickname])
+    |> validate_nickname(opts)
+    |> case do
+      %{changes: %{nickname: _}} = changeset -> changeset
+      %{} = changeset -> add_error(changeset, :nickname, "did not change")
     end
   end
 

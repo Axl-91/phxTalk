@@ -14,6 +14,10 @@ defmodule PhxTalk.Accounts do
     Repo.all(from u in User, select: u.email)
   end
 
+  def list_users_with_nicknames() do
+    Repo.all(from u in User, select: %{email: u.email, nickname: u.nickname})
+  end
+
   @doc """
   Gets a user by email.
 
@@ -110,6 +114,22 @@ defmodule PhxTalk.Accounts do
   """
   def change_user_email(user, attrs \\ %{}) do
     User.email_changeset(user, attrs, validate_email: false)
+  end
+
+  @doc """
+  Returns an `%Ecto.Changeset{}` for changing the user nickname.
+  """
+  def change_user_nickname(user, attrs \\ %{}) do
+    User.nickname_changeset(user, attrs, validate_nickname: false)
+  end
+
+  @doc """
+  Updates the user nickname.
+  """
+  def update_user_nickname(user, attrs) do
+    user
+    |> User.nickname_changeset(attrs)
+    |> Repo.update()
   end
 
   @doc """
