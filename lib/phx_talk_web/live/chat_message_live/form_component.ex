@@ -19,14 +19,12 @@ defmodule PhxTalkWeb.ChatMessageLive.FormComponent do
               do: "Write a message...",
               else: "Select a room to start writing..."
           }
-          phx-change="validate"
           phx-hook="updateText"
           autocomplete="off"
         />
         <:actions>
           <.button
             disabled={!assigns.active_chat_room}
-            phx-disable-with="Sending..."
             class="w-full sm:w-auto"
           >
             <.icon name="hero-paper-airplane" class="h-4 w-4" /> Send
@@ -50,30 +48,43 @@ defmodule PhxTalkWeb.ChatMessageLive.FormComponent do
   @impl true
   def handle_event("validate", %{"chat_message" => message_params}, socket) do
     changeset =
-      ChatMessages.change_chat_message(%ChatMessages.ChatMessage{}, message_params)
+      %ChatMessages.ChatMessage{}
+      |> ChatMessages.change_chat_message(message_params)
+      |> Map.put(:action, nil)
 
-    {:noreply, assign(socket, form: to_form(changeset, action: :validate))}
+    {:noreply, assign(socket, form: to_form(changeset))}
   end
 
   @impl true
   def handle_event("save", %{"chat_message" => message_params}, socket) do
-    user = socket.assigns.current_user
-    chat_room = socket.assigns.active_chat_room
+    message_text = message_params |> Map.get("message", "") |> to_string() |> String.trim()
 
-    case ChatMessages.create_chat_message(user, chat_room, message_params) do
-      {:ok, message} ->
-        message = message |> PhxTalk.Repo.preload(:user)
+    if message_text == "" or is_nil(socket.assigns.active_chat_room) do
+      {:noreply,
+       assign(socket, :form, to_form(ChatMessages.change_chat_message(%ChatMessages.ChatMessage{})))}
+    else
+      user = socket.assigns.current_user
+      chat_room = socket.assigns.active_chat_room
 
-        socket =
-          socket
-          |> push_event("clear-text", %{})
+      case ChatMessages.create_chat_message(user, chat_room, message_params) do
+        {:ok, message} ->
+          message = message |> PhxTalk.Repo.preload(:user)
 
-        PhxTalkWeb.Endpoint.broadcast("chat_room", "new_message", message)
+          PhxTalkWeb.Endpoint.broadcast("chat_room", "new_message", message)
 
-        {:noreply, socket}
+          {:noreply,
+           socket
+           |> push_event("clear-text", %{})
+           |> assign(:form, to_form(ChatMessages.change_chat_message(%ChatMessages.ChatMessage{})))}
 
-      {:error, %Ecto.Changeset{} = changeset} ->
-        {:noreply, assign(socket, form: to_form(changeset))}
+        {:error, %Ecto.Changeset{}} ->
+          {:noreply,
+           assign(
+             socket,
+             :form,
+             to_form(ChatMessages.change_chat_message(%ChatMessages.ChatMessage{}))
+           )}
+      end
     end
   end
 end
