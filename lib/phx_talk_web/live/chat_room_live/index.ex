@@ -97,13 +97,21 @@ defmodule PhxTalkWeb.ChatRoomLive.Index do
       |> stream_insert(:chat_messages, message)
       |> assign(:messages_shown, socket.assigns.messages_shown + 1)
       |> push_event("scroll-down", %{})
+      |> maybe_push_new_message_sound(message)
 
     {:noreply, socket}
   end
 
   @impl true
-  def handle_info(%Broadcast{topic: "chat_room", event: "new_message"}, socket) do
-    {:noreply, socket}
+  def handle_info(
+        %Broadcast{
+          topic: "chat_room",
+          event: "new_message",
+          payload: %ChatMessage{} = message
+        },
+        socket
+      ) do
+    {:noreply, maybe_push_new_message_sound(socket, message)}
   end
 
   @impl true
@@ -196,6 +204,14 @@ defmodule PhxTalkWeb.ChatRoomLive.Index do
   defp apply_action(socket, _, _params) do
     socket
     |> assign(:page_title, "Home")
+  end
+
+  defp maybe_push_new_message_sound(socket, %{user_id: user_id}) do
+    if user_id == socket.assigns.current_user.id do
+      socket
+    else
+      push_event(socket, "play-message-sound", %{})
+    end
   end
 
   defp get_chat_messages(acive_chat_room, offset \\ 0)

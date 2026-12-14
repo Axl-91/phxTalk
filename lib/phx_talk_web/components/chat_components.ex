@@ -207,37 +207,52 @@ defmodule PhxTalkWeb.ChatComponents do
     ~H"""
     <section class="flex min-h-0 min-w-0 flex-1 flex-col bg-gradient-to-b from-slate-50 to-white">
       <div class="border-b border-slate-200 bg-white/80 px-4 py-3 sm:px-6">
-        <%= if @active_chat_room do %>
-          <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
-              <.icon
-                name={if(@active_chat_room.private, do: "hero-lock-closed", else: "hero-hashtag")}
-                class="h-5 w-5"
-              />
-            </div>
-            <div class="min-w-0">
-              <h2 class="truncate text-base font-semibold text-slate-900">
-                {@active_chat_room.name}
-              </h2>
-              <p class="truncate text-sm text-slate-500">
-                {if(@active_chat_room.description && @active_chat_room.description != "",
-                  do: @active_chat_room.description,
-                  else: "No description"
-                )}
-              </p>
-            </div>
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <%= if @active_chat_room do %>
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+                  <.icon
+                    name={if(@active_chat_room.private, do: "hero-lock-closed", else: "hero-hashtag")}
+                    class="h-5 w-5"
+                  />
+                </div>
+                <div class="min-w-0">
+                  <h2 class="truncate text-base font-semibold text-slate-900">
+                    {@active_chat_room.name}
+                  </h2>
+                  <p class="truncate text-sm text-slate-500">
+                    {if(@active_chat_room.description && @active_chat_room.description != "",
+                      do: @active_chat_room.description,
+                      else: "No description"
+                    )}
+                  </p>
+                </div>
+              </div>
+            <% else %>
+              <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
+                  <.icon name="hero-chat-bubble-left-right" class="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 class="text-base font-semibold text-slate-900">No room selected</h2>
+                  <p class="text-sm text-slate-500">Create or pick a room to get started.</p>
+                </div>
+              </div>
+            <% end %>
           </div>
-        <% else %>
-          <div class="flex items-center gap-3">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-500">
-              <.icon name="hero-chat-bubble-left-right" class="h-5 w-5" />
-            </div>
-            <div>
-              <h2 class="text-base font-semibold text-slate-900">No room selected</h2>
-              <p class="text-sm text-slate-500">Create or pick a room to get started.</p>
-            </div>
-          </div>
-        <% end %>
+
+          <label class="inline-flex flex-none cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-600 shadow-sm transition hover:bg-slate-50 hover:text-slate-900">
+            <input
+              type="checkbox"
+              id="sound-toggle"
+              phx-hook="SoundToggle"
+              checked
+              class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            />
+            <span data-sound-label>Message sound</span>
+          </label>
+        </div>
       </div>
 
       <div

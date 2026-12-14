@@ -24,6 +24,62 @@ import topbar from "../vendor/topbar"
 
 let Hooks = {};
 
+const SOUND_KEY = "phx_talk_sound_enabled";
+
+function soundEnabled() {
+  return localStorage.getItem(SOUND_KEY) !== "false";
+}
+
+function setSoundEnabled(enabled) {
+  localStorage.setItem(SOUND_KEY, enabled ? "true" : "false");
+}
+
+function playMessageSound() {
+  if (!soundEnabled()) return;
+
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+
+  const ctx = playMessageSound.ctx || new AudioContext();
+  playMessageSound.ctx = ctx;
+
+  if (ctx.state === "suspended") {
+    ctx.resume().catch(() => {});
+  }
+
+  const now = ctx.currentTime;
+  const gain = ctx.createGain();
+  gain.connect(ctx.destination);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.12, now + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+  const osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(880, now);
+  osc.frequency.exponentialRampToValueAtTime(660, now + 0.12);
+  osc.connect(gain);
+  osc.start(now);
+  osc.stop(now + 0.3);
+}
+
+Hooks.SoundToggle = {
+  mounted() {
+    this.sync();
+    this.el.addEventListener("change", () => {
+      setSoundEnabled(this.el.checked);
+      this.sync();
+    });
+  },
+  updated() {
+    this.sync();
+  },
+  sync() {
+    const enabled = soundEnabled();
+    this.el.checked = enabled;
+  }
+};
+
 Hooks.updateText = {
   mounted() {
     this.handleEvent("clear-text", () => {
@@ -48,6 +104,10 @@ Hooks.updateTable = {
 
     this.handleEvent("scroll-down", () => {
       this.scrollToBottom();
+    })
+
+    this.handleEvent("play-message-sound", () => {
+      playMessageSound();
     })
   },
   scrollToBottom() {
