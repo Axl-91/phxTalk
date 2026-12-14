@@ -5,7 +5,7 @@ defmodule PhxTalkWeb.UserSettingsLive do
 
   def render(assigns) do
     ~H"""
-    <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div class="mb-8">
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">Account Settings</h1>
         <p class="mt-2 text-sm text-slate-600">Manage your nickname, email address, and password.</p>
