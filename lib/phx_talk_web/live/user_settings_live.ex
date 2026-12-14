@@ -8,10 +8,33 @@ defmodule PhxTalkWeb.UserSettingsLive do
     <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div class="mb-8">
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">Account Settings</h1>
-        <p class="mt-2 text-sm text-slate-600">Manage your email address and password.</p>
+        <p class="mt-2 text-sm text-slate-600">Manage your nickname, email address, and password.</p>
       </div>
 
-      <div class="grid gap-6 lg:grid-cols-2">
+      <div class="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
+        <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <div class="mb-6 flex items-start gap-3">
+            <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+              <.icon name="hero-user-circle" class="h-5 w-5" />
+            </div>
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Nickname</h2>
+              <p class="text-sm text-slate-500">This is the name other users will see.</p>
+            </div>
+          </div>
+
+          <.simple_form
+            for={@nickname_form}
+            id="nickname_form"
+            phx-submit="update_nickname"
+            phx-change="validate_nickname"
+          >
+            <.input field={@nickname_form[:nickname]} type="text" label="Nickname" required />
+            <:actions>
+              <.button phx-disable-with="Saving...">Save Nickname</.button>
+            </:actions>
+          </.simple_form>
+        </div>
         <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
           <div class="mb-6 flex items-start gap-3">
             <div class="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
@@ -113,6 +136,7 @@ defmodule PhxTalkWeb.UserSettingsLive do
     user = socket.assigns.current_user
     email_changeset = Accounts.change_user_email(user)
     password_changeset = Accounts.change_user_password(user)
+    nickname_changeset = Accounts.change_user_nickname(user)
 
     socket =
       socket
@@ -121,6 +145,7 @@ defmodule PhxTalkWeb.UserSettingsLive do
       |> assign(:current_email, user.email)
       |> assign(:email_form, to_form(email_changeset))
       |> assign(:password_form, to_form(password_changeset))
+      |> assign(:nickname_form, to_form(nickname_changeset))
       |> assign(:trigger_submit, false)
 
     {:ok, socket}
@@ -155,6 +180,39 @@ defmodule PhxTalkWeb.UserSettingsLive do
 
       {:error, changeset} ->
         {:noreply, assign(socket, :email_form, to_form(Map.put(changeset, :action, :insert)))}
+    end
+  end
+
+  def handle_event("validate_nickname", params, socket) do
+    %{"user" => user_params} = params
+
+    nickname_form =
+      socket.assigns.current_user
+      |> Accounts.change_user_nickname(user_params)
+      |> Map.put(:action, :validate)
+      |> to_form()
+
+    {:noreply, assign(socket, nickname_form: nickname_form)}
+  end
+
+  def handle_event("update_nickname", params, socket) do
+    %{"user" => user_params} = params
+    user = socket.assigns.current_user
+
+    case Accounts.update_user_nickname(user, user_params) do
+      {:ok, user} ->
+        nickname_form =
+          user
+          |> Accounts.change_user_nickname()
+          |> to_form()
+
+        {:noreply,
+         socket
+         |> put_flash(:info, "Nickname updated successfully.")
+         |> assign(current_user: user, nickname_form: nickname_form)}
+
+      {:error, changeset} ->
+        {:noreply, assign(socket, nickname_form: to_form(Map.put(changeset, :action, :insert)))}
     end
   end
 

@@ -31,8 +31,8 @@ defmodule PhxTalkWeb.ChatRoomLive.FormComponent do
         <.input
           field={@form[:emails]}
           type="select"
-          options={get_email_options(@current_user.email)}
-          label="Select Users"
+          options={get_user_options(@current_user.email)}
+          label="Select users"
           hidden={@form[:private].value}
           multiple
         />
@@ -142,8 +142,11 @@ defmodule PhxTalkWeb.ChatRoomLive.FormComponent do
     end
   end
 
-  defp get_email_options(creator_email),
-    do: Enum.reject(Accounts.list_users(), fn email -> email == creator_email end)
+  defp get_user_options(creator_email) do
+    Accounts.list_users_with_nicknames()
+    |> Enum.reject(fn user -> user.email == creator_email end)
+    |> Enum.map(fn user -> {user.nickname, user.email} end)
+  end
 
   defp get_emails(:new, _), do: []
   defp get_emails(_, users), do: Enum.map(users, fn u -> u.email end)

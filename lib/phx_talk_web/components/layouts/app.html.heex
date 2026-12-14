@@ -12,7 +12,7 @@
     <nav class="flex items-center gap-2 text-sm font-medium text-slate-600 sm:gap-4">
       <%= if @current_user do %>
         <span class="hidden max-w-[220px] truncate rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600 md:inline">
-          {@current_user.email}
+          {@current_user.nickname}
         </span>
         <.link
           href={~p"/users/settings"}

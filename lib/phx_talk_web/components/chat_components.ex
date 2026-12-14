@@ -253,7 +253,7 @@ defmodule PhxTalkWeb.ChatComponents do
                 id={id}
                 class="message-row"
               >
-                <% mine? = chat_message.user.email == @current_user.email %>
+                <% mine? = chat_message.user_id == @current_user.id %>
                 <div class={["flex", mine? && "justify-end", !mine? && "justify-start"]}>
                   <div class={[
                     "max-w-[85%] rounded-2xl px-3 py-2 shadow-sm ring-1 sm:max-w-[75%]",
@@ -264,9 +264,9 @@ defmodule PhxTalkWeb.ChatComponents do
                       <span class={[
                         "text-xs font-semibold leading-none",
                         mine? && "text-indigo-100",
-                        !mine? && get_user_color(@current_user.email, chat_message.user.email)
+                        !mine? && get_user_color(@current_user.id, chat_message.user_id)
                       ]}>
-                        {if mine?, do: "You", else: chat_message.user.email}
+                        {if mine?, do: "You", else: chat_message.user.nickname}
                       </span>
                       <span class={[
                         "text-[11px] leading-none",
@@ -304,10 +304,10 @@ defmodule PhxTalkWeb.ChatComponents do
     """
   end
 
-  defp get_user_color(email, email), do: "text-indigo-600"
+  defp get_user_color(id, id), do: "text-indigo-600"
 
-  defp get_user_color(_, email) do
-    index = :erlang.phash2(email, length(@color_palette))
+  defp get_user_color(_, user_id) do
+    index = :erlang.phash2(user_id, length(@color_palette))
     Enum.at(@color_palette, index)
   end
 
